@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "nara-kosensai の共通 Renovate 設定。PR を作らず、CI が通った更新をベースブランチへ直接取り込む。",
+  "extends": [
+    "config:recommended",
+    ":timezone(Asia/Tokyo)",
+    "group:allNonMajor",
+    "helpers:pinGitHubActionDigests",
+    "customManagers:dockerfileVersions",
+    "customManagers:githubActionsVersions",
+    ":maintainLockFilesMonthly"
+  ],
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "automerge": true,
+  "automergeType": "branch",
+  "prCreation": "approval",
+  "branchConcurrentLimit": 10,
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Renovate: 依存関係の更新状況"
+  },
+  "assignees": [
+    "fumikun"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "schedule": [
+      "at any time"
+    ],
+    "automerge": true,
+    "labels": [
+      "security"
+    ]
+  },
+  "lockFileMaintenance": {
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "公開直後に乗っ取られたパッケージを取り込まないよう、npm は公開から3日待つ",
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "package.json の packageManager と Dockerfile の PNPM_VERSION を同時に上げる",
+      "matchPackageNames": [
+        "pnpm"
+      ],
+      "groupName": "pnpm"
+    },
+    {
+      "description": "Node のバージョン(.node-version と Docker の node イメージ)を同時に上げる",
+      "matchPackageNames": [
+        "node"
+      ],
+      "groupName": "Node.js"
+    },
+    {
+      "description": "自前イメージのタグは各アプリの CI が管理する",
+      "matchPackageNames": [
+        "ghcr.io/fumikun/**",
+        "ghcr.io/nara-kosensai/**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "postgres の major はデータ移行(pg_upgrade / dump-restore)が要るので手動で上げる",
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
+  ]
+}
